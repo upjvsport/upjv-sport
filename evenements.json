@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-28T14:11:19.416357+00:00",
+  "updated_at": "2026-12-01T23:50:51.490897+00:00",
   "sources": {
     "Gothiques d'Amiens": {
       "ok": true,
@@ -15,17 +15,6 @@
   },
   "avertissements": [],
   "evenements": [
-    {
-      "id": "gothiques-12",
-      "club": "Gothiques d'Amiens",
-      "match": "Gothiques d'Amiens - Grenoble",
-      "adversaire": "Grenoble",
-      "date": "2026-11-29T18:00:00+01:00",
-      "lieu": "Coliseum, Amiens",
-      "billetterie": "https://billetterie.lesgothiques.com/fr/evenement/12/details",
-      "source": "https://billetterie.lesgothiques.com/fr/evenement/12/details",
-      "statut": "billetterie détectée"
-    },
     {
       "id": "gothiques-13",
       "club": "Gothiques d'Amiens",
@@ -68,6 +57,17 @@
       "lieu": "Coliseum, Amiens",
       "billetterie": "https://billetterie.lesgothiques.com/fr/evenement/16/details",
       "source": "https://billetterie.lesgothiques.com/fr/evenement/16/details",
+      "statut": "billetterie détectée"
+    },
+    {
+      "id": "gothiques-17",
+      "club": "Gothiques d'Amiens",
+      "match": "Gothiques d'Amiens - Rouen",
+      "adversaire": "Rouen",
+      "date": "2027-01-12T20:15:00+01:00",
+      "lieu": "Coliseum, Amiens",
+      "billetterie": "https://billetterie.lesgothiques.com/fr/evenement/17/details",
+      "source": "https://billetterie.lesgothiques.com/fr/evenement/17/details",
       "statut": "billetterie détectée"
     },
     {
