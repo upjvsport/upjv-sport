@@ -1,19 +1,19 @@
 {
-  "updated_at": "2026-12-01T23:50:51.490897+00:00",
+  "updated_at": "2026-12-04T14:00:19.185059+00:00",
   "sources": {
     "Gothiques d'Amiens": {
       "ok": true,
       "trouves": 5
     },
     "Amiens SC": {
-      "ok": true,
-      "trouves": 2,
-      "a_confirmer": 9,
-      "prochain_a_confirmer": "2026-12-12",
-      "horaire_par_defaut": "14:45"
+      "ok": false,
+      "trouves": 0,
+      "conserves": 2
     }
   },
-  "avertissements": [],
+  "avertissements": [
+    "Amiens SC : lecture impossible, données précédentes conservées (2)"
+  ],
   "evenements": [
     {
       "id": "gothiques-13",
