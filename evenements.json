@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-07T16:58:11.243900+00:00",
+  "updated_at": "2026-12-10T20:51:42.047168+00:00",
   "sources": {
     "Gothiques d'Amiens": {
       "ok": true,
@@ -78,7 +78,7 @@
       "date": "2027-03-27T20:45:00+01:00",
       "lieu": "Stade Crédit Agricole la Licorne, Amiens",
       "billetterie": "https://billetterie.amiensfootball.com/",
-      "source": "https://thefootdata.com/matchs/55670301-amiens-scf-valenciennes-fc",
+      "source": "https://thefootdata.com/matchs/55670301-amiens-sc-valenciennes-fc",
       "statut": "TheFootData (données FFF) · Ligue 3 (ex-National) · billetterie : page d'accueil du club"
     },
     {
@@ -89,7 +89,7 @@
       "date": "2027-05-21T20:45:00+02:00",
       "lieu": "Stade Crédit Agricole la Licorne, Amiens",
       "billetterie": "https://billetterie.amiensfootball.com/",
-      "source": "https://thefootdata.com/matchs/55670377-amiens-scf-fc-fleury-91",
+      "source": "https://thefootdata.com/matchs/55670377-amiens-sc-fc-fleury-91",
       "statut": "TheFootData (données FFF) · Ligue 3 (ex-National) · billetterie : page d'accueil du club"
     }
   ]
