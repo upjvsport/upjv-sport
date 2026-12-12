@@ -2942,7 +2942,8 @@ a, button, label, summary, [role="button"] { -webkit-tap-highlight-color: transp
     });
     window.addEventListener('appinstalled',hide);
     var ua=navigator.userAgent||'';
-    var ios=/iPhone|iPad|iPod/.test(ua)&&/Safari/.test(ua)&&!/CriOS|FxiOS|EdgiOS|OPiOS|Instagram|FBAN|FBAV|Snapchat|Line/.test(ua);
+    var ios=/iPhone|iPad|iPod/.test(ua)&&/Safari/.test(ua)&&!/FxiOS|EdgiOS|OPiOS|Instagram|FBAN|FBAV|Snapchat|Line/.test(ua);
+    var iosChrome=/CriOS/.test(ua);
     var inapp=/Instagram|FBAN|FBAV|Snapchat|musical_ly|TikTok|BytedanceWebview|Line\//.test(ua);
     if(inapp){
       setTimeout(function(){
@@ -2953,7 +2954,7 @@ a, button, label, summary, [role="button"] { -webkit-tap-highlight-color: transp
     }
     if(ios){
       setTimeout(function(){
-        txt.innerHTML="Appuie sur le bouton Partager de Safari, puis sur <b style=\"display:inline;font-size:inherit;margin:0\">Sur l'écran d'accueil</b>.";
+        txt.innerHTML=iosChrome?"Touche le bouton Partager (le carré avec une flèche, en haut à gauche), puis <b style=\"display:inline;font-size:inherit;margin:0\">Sur l'écran d'accueil</b>.":"Appuie sur le bouton Partager de Safari, puis sur <b style=\"display:inline;font-size:inherit;margin:0\">Sur l'écran d'accueil</b>.";
         go.hidden=true;bar.classList.add('on');
       },4000);
     }
