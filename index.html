@@ -7,6 +7,7 @@
   <meta name="description" content="UPJV SPORT : le site des étudiants d'Amiens pour trouver où pratiquer un sport, rencontrer des partenaires et jouer en compétition (foot à 5, padel 2V2).">
   <meta name="theme-color" content="#05101f">
   <link rel="canonical" href="https://upjvsport.github.io/upjv-sport/">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://upjvsport.github.io/upjv-sport/#site", "url": "https://upjvsport.github.io/upjv-sport/", "name": "UPJV SPORT", "alternateName": ["UPJV Sport", "UPJV SPORT Amiens"], "inLanguage": "fr-FR", "description": "Le site des étudiants d'Amiens pour trouver où pratiquer un sport, rencontrer des partenaires et jouer en compétition (foot à 5, padel 2V2)."}, {"@type": "SportsOrganization", "@id": "https://upjvsport.github.io/upjv-sport/#org", "name": "UPJV SPORT", "url": "https://upjvsport.github.io/upjv-sport/", "logo": "https://upjvsport.github.io/upjv-sport/images/icon-512.png", "description": "Sport et compétition étudiante à Amiens.", "areaServed": {"@type": "City", "name": "Amiens"}, "sameAs": ["https://www.instagram.com/upjv.sport/"]}]}</script>
   <meta property="og:type" content="website">
   <meta property="og:locale" content="fr_FR">
   <meta property="og:site_name" content="UPJV SPORT">
@@ -1039,8 +1040,9 @@ a, button, label, summary, [role="button"] { -webkit-tap-highlight-color: transp
 }
   
 /* INSTALLER L'APPLICATION */
-#installBar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;background:#0a1424;color:#fff;border:1px solid rgba(255,255,255,.14);border-top:3px solid #E0112B;border-radius:14px;padding:14px 44px 14px 14px;box-shadow:0 10px 30px rgba(0,0,0,.45);display:none;font-family:inherit;max-width:520px;margin:0 auto}
+#installBar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:900;background:#0a1424;color:#fff;border:1px solid rgba(255,255,255,.14);border-top:3px solid #E0112B;border-radius:14px;padding:14px 44px 14px 14px;box-shadow:0 10px 30px rgba(0,0,0,.45);display:none;font-family:inherit;max-width:520px;margin:0 auto}
 #installBar.on{display:flex;gap:12px;align-items:center}
+body:has(.modal:not([hidden])) #installBar{display:none!important}
 #installBar img{width:46px;height:46px;border-radius:10px;flex:none}
 #installBar b{display:block;font-size:15px;margin-bottom:2px}
 #installBar span{font-size:13px;line-height:1.35;color:#c9d0de;display:block}
