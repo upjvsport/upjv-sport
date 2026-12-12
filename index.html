@@ -1037,7 +1037,16 @@ a, button, label, summary, [role="button"] { -webkit-tap-highlight-color: transp
   .hub-half:hover::before { transform: none; }
   .btn-primary:hover, .venue-cta:hover { transform: none; }
 }
-  </style>
+  
+/* INSTALLER L'APPLICATION */
+#installBar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;background:#0a1424;color:#fff;border:1px solid rgba(255,255,255,.14);border-top:3px solid #E0112B;border-radius:14px;padding:14px 44px 14px 14px;box-shadow:0 10px 30px rgba(0,0,0,.45);display:none;font-family:inherit;max-width:520px;margin:0 auto}
+#installBar.on{display:flex;gap:12px;align-items:center}
+#installBar img{width:46px;height:46px;border-radius:10px;flex:none}
+#installBar b{display:block;font-size:15px;margin-bottom:2px}
+#installBar span{font-size:13px;line-height:1.35;color:#c9d0de;display:block}
+#installBar button.go{margin-top:8px;background:#E0112B;color:#fff;border:0;border-radius:999px;padding:10px 18px;font-weight:700;font-size:14px;min-height:40px}
+#installBar button.x{position:absolute;top:6px;right:6px;width:40px;height:40px;background:none;border:0;color:#fff;font-size:22px;line-height:1}
+</style>
 </head>
 
 <body>
@@ -2906,6 +2915,41 @@ a, button, label, summary, [role="button"] { -webkit-tap-highlight-color: transp
 
   const m = location.hash.match(/^#sport-(.+)$/);
   if (m) renderPage(m[1], document.getElementById("sport-detail-soon"));
+})();
+</script>
+
+<div id="installBar" role="dialog" aria-label="Installer l'application"><img src="images/icon-192.png" alt=""><div><b>Installer UPJV SPORT</b><span id="installTxt"></span><button class="go" id="installGo" type="button" hidden>Installer</button></div><button class="x" id="installX" type="button" aria-label="Fermer">&times;</button></div>
+<script>
+(function(){
+  try{
+    var bar=document.getElementById('installBar'),txt=document.getElementById('installTxt'),go=document.getElementById('installGo'),x=document.getElementById('installX');
+    if(!bar)return;
+    var standalone=window.navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+    if(standalone)return;
+    var KEY='upjvInstallHidden',now=Date.now();
+    try{var t=parseInt(localStorage.getItem(KEY)||'0',10);if(t&&now-t<14*864e5)return;}catch(e){}
+    function hide(){bar.classList.remove('on');try{localStorage.setItem(KEY,String(Date.now()));}catch(e){}}
+    x.addEventListener('click',hide);
+    var deferred=null;
+    window.addEventListener('beforeinstallprompt',function(e){
+      e.preventDefault();deferred=e;
+      txt.textContent="Ajoute le site sur ton écran d'accueil pour l'ouvrir comme une application.";
+      go.hidden=false;bar.classList.add('on');
+    });
+    go.addEventListener('click',function(){
+      if(!deferred)return;deferred.prompt();
+      deferred.userChoice.then(function(){deferred=null;hide();});
+    });
+    window.addEventListener('appinstalled',hide);
+    var ua=navigator.userAgent||'';
+    var ios=/iPhone|iPad|iPod/.test(ua)&&/Safari/.test(ua)&&!/CriOS|FxiOS|EdgiOS|OPiOS|Instagram|FBAN|FBAV|Snapchat|Line/.test(ua);
+    if(ios){
+      setTimeout(function(){
+        txt.innerHTML="Appuie sur le bouton Partager de Safari, puis sur <b style=\"display:inline;font-size:inherit;margin:0\">Sur l'écran d'accueil</b>.";
+        go.hidden=true;bar.classList.add('on');
+      },4000);
+    }
+  }catch(e){}
 })();
 </script>
 </body>
