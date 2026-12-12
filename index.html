@@ -944,6 +944,7 @@ body.acct-pending #form-foot, body.acct-pending #form-padel { display: none !imp
    MENU TÉLÉPHONE / TABLETTE (burger)
    ============================== */
 .burger, .login-m, .sub-toggle { display: none; }
+@media (min-width: 1001px) { #nav-install { display: none !important; } }
 .cl-cats.one { grid-template-columns: 1fr; }
 .cond-box { max-width: 560px; margin: 0 0 26px; padding: 16px 20px 16px 18px; border: 1px solid rgba(224,17,43,.55); border-left: 5px solid #E0112B; border-radius: 10px; background: rgba(224,17,43,.13); color: #fff; box-shadow: 0 8px 24px rgba(0,0,0,.28); }
 .cond-box .cond-title { margin: 0 0 8px; font-size: 12px; font-weight: 900; letter-spacing: 1.6px; text-transform: uppercase; color: #ff4560; }
@@ -1090,6 +1091,7 @@ body:has(.modal:not([hidden])) #installBar{display:none!important}
 
       <a href="#histoire">Notre Histoire</a>
       <a href="#admin" id="nav-admin" hidden>Admin</a>
+      <a href="#" id="nav-install" class="nav-install" role="button" hidden>Installer l'appli</a>
       <button class="login login-m" type="button" data-open="modal-login">Se connecter</button>
     </nav>
 
@@ -2924,41 +2926,41 @@ body:has(.modal:not([hidden])) #installBar{display:none!important}
 <script>
 (function(){
   try{
-    var bar=document.getElementById('installBar'),txt=document.getElementById('installTxt'),go=document.getElementById('installGo'),x=document.getElementById('installX');
+    var bar=document.getElementById('installBar'),txt=document.getElementById('installTxt'),go=document.getElementById('installGo'),x=document.getElementById('installX'),navI=document.getElementById('nav-install');
     if(!bar)return;
     var standalone=window.navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
     if(standalone)return;
-    var KEY='upjvInstallHidden',now=Date.now();
-    try{var t=parseInt(localStorage.getItem(KEY)||'0',10);if(t&&now-t<14*864e5)return;}catch(e){}
-    function hide(){bar.classList.remove('on');try{localStorage.setItem(KEY,String(Date.now()));}catch(e){}}
-    x.addEventListener('click',hide);
-    var deferred=null;
-    window.addEventListener('beforeinstallprompt',function(e){
-      e.preventDefault();deferred=e;
-      txt.textContent="Ajoute le site sur ton écran d'accueil pour l'ouvrir comme une application.";
-      go.hidden=false;bar.classList.add('on');
-    });
-    go.addEventListener('click',function(){
-      if(!deferred)return;deferred.prompt();
-      deferred.userChoice.then(function(){deferred=null;hide();});
-    });
-    window.addEventListener('appinstalled',hide);
+    var KEY='upjvInstallHidden',deferred=null;
     var ua=navigator.userAgent||'';
     var ios=/iPhone|iPad|iPod/.test(ua)&&/Safari/.test(ua)&&!/FxiOS|EdgiOS|OPiOS|Instagram|FBAN|FBAV|Snapchat|Line/.test(ua);
     var iosChrome=/CriOS/.test(ua);
     var inapp=/Instagram|FBAN|FBAV|Snapchat|musical_ly|TikTok|BytedanceWebview|Line\//.test(ua);
-    if(inapp){
-      setTimeout(function(){
-        if(bar.classList.contains('on'))return;
-        txt.innerHTML="Pour installer l'appli, touche les trois points en haut à droite, puis <b style=\"display:inline;font-size:inherit;margin:0\">Ouvrir dans le navigateur</b>.";
-        go.hidden=true;bar.classList.add('on');
-      },3000);
+    var B='<b style="display:inline;font-size:inherit;margin:0">';
+    function msg(){
+      if(inapp)return "Pour installer l'appli, touche les trois points en haut à droite, puis "+B+"Ouvrir dans le navigateur</b>.";
+      if(ios)return iosChrome?"Touche le bouton Partager (le carré avec une flèche, en haut à gauche), puis "+B+"Sur l'écran d'accueil</b>.":"Appuie sur le bouton Partager de Safari, puis sur "+B+"Sur l'écran d'accueil</b>.";
+      if(deferred)return "Ajoute le site sur ton écran d'accueil pour l'ouvrir comme une application.";
+      return "Ouvre le menu de ton navigateur (les trois points), puis touche "+B+"Installer l'application</b> ou "+B+"Ajouter à l'écran d'accueil</b>.";
     }
-    if(ios){
-      setTimeout(function(){
-        txt.innerHTML=iosChrome?"Touche le bouton Partager (le carré avec une flèche, en haut à gauche), puis <b style=\"display:inline;font-size:inherit;margin:0\">Sur l'écran d'accueil</b>.":"Appuie sur le bouton Partager de Safari, puis sur <b style=\"display:inline;font-size:inherit;margin:0\">Sur l'écran d'accueil</b>.";
-        go.hidden=true;bar.classList.add('on');
-      },4000);
+    function show(){txt.innerHTML=msg();go.hidden=!(deferred&&!inapp&&!ios);bar.classList.add('on');}
+    function hide(){bar.classList.remove('on');try{localStorage.setItem(KEY,String(Date.now()));}catch(e){}}
+    function dismissed(){try{var t=parseInt(localStorage.getItem(KEY)||'0',10);return !!t&&Date.now()-t<14*864e5;}catch(e){return false;}}
+    x.addEventListener('click',hide);
+    window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;if(!dismissed())show();});
+    go.addEventListener('click',function(){
+      if(!deferred)return;deferred.prompt();
+      deferred.userChoice.then(function(){deferred=null;hide();});
+    });
+    window.addEventListener('appinstalled',function(){hide();if(navI)navI.hidden=true;});
+    // Entrée permanente dans le menu : rouvre le bandeau à tout moment, même s'il a été fermé.
+    if(navI){
+      navI.hidden=false;
+      navI.addEventListener('click',function(e){e.preventDefault();show();});
+    }
+    // Affichage automatique (une fois, puis pas avant 14 jours si fermé)
+    if(!dismissed()){
+      if(inapp)setTimeout(function(){if(!bar.classList.contains('on'))show();},3000);
+      else if(ios)setTimeout(function(){show();},4000);
     }
   }catch(e){}
 })();
