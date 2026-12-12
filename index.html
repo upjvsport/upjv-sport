@@ -2943,6 +2943,14 @@ a, button, label, summary, [role="button"] { -webkit-tap-highlight-color: transp
     window.addEventListener('appinstalled',hide);
     var ua=navigator.userAgent||'';
     var ios=/iPhone|iPad|iPod/.test(ua)&&/Safari/.test(ua)&&!/CriOS|FxiOS|EdgiOS|OPiOS|Instagram|FBAN|FBAV|Snapchat|Line/.test(ua);
+    var inapp=/Instagram|FBAN|FBAV|Snapchat|musical_ly|TikTok|BytedanceWebview|Line\//.test(ua);
+    if(inapp){
+      setTimeout(function(){
+        if(bar.classList.contains('on'))return;
+        txt.innerHTML="Pour installer l'appli, touche les trois points en haut à droite, puis <b style=\"display:inline;font-size:inherit;margin:0\">Ouvrir dans le navigateur</b>.";
+        go.hidden=true;bar.classList.add('on');
+      },3000);
+    }
     if(ios){
       setTimeout(function(){
         txt.innerHTML="Appuie sur le bouton Partager de Safari, puis sur <b style=\"display:inline;font-size:inherit;margin:0\">Sur l'écran d'accueil</b>.";
