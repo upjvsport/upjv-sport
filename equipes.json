@@ -1,5 +1,5 @@
 {
-  "_aide": "Équipes et résultats affichés sur les pages Classement (foot) et Tableau (padel). Ajoute une équipe après avoir vérifié son inscription (et que les joueurs ont déjà joué au moins un match de five / de padel). FOOT : categorie = « Foot à 5 », « Foot à 8 » ou « Foot à 11 » ; un résultat = {\"categorie\": \"Foot à 5\", \"domicile\": \"Équipe A\", \"exterieur\": \"Équipe B\", \"score\": [3, 1]} ; le classement (3 pts victoire, 1 nul, 0 défaite) se calcule tout seul. PADEL : tournoi = « 1V1 » ou « 2V2 », nom = duo ou joueur ; le tableau suit l'ordre d'inscription ; un résultat = {\"tournoi\": \"2V2\", \"tour\": 1, \"match\": 1, \"vainqueur\": \"Nom\", \"score\": \"6-4 6-3\"} (tour 1 = premier tour, match = numéro du match de haut en bas).",
+  "_aide": "Ce fichier est facultatif. Les équipes et les résultats du classement viennent maintenant directement de la base (inscriptions sur le site, scores confirmés par les capitaines). Laisse les quatre listes vides. Compétitions : Foot à 5 et Padel 2V2.",
   "foot": [],
   "matchs_foot": [],
   "padel": [],

@@ -718,6 +718,15 @@ body.sub-rank .cl > .cl-inner:not(.cl-rank) { display: none; }
 .cl-table td.pts { font-size: 18px; font-weight: 900; }
 .cl-table td.pos { width: 44px; font-weight: 900; }
 .cl-table tr.pending td { opacity: 0.7; }
+@media (max-width: 600px) {
+  .cl-table { min-width: 0; font-size: 13px; }
+  .cl-table th { padding: 10px 4px; font-size: 10px; letter-spacing: 1px; }
+  .cl-table td { padding: 10px 4px; }
+  .cl-table td.pts { font-size: 16px; }
+  .cl-table td.pos { width: 32px; }
+  #board-foot .cl-table th:nth-child(8), #board-foot .cl-table td:nth-child(8),
+  #board-foot .cl-table th:nth-child(9), #board-foot .cl-table td:nth-child(9) { display: none; }
+}
 #board-foot .cl-pool > h3, #board-foot td.pts { color: #2bd9ff; }
 #board-foot tbody tr:first-child td.pos { color: #04102c; background: linear-gradient(135deg, #2bd9ff, #c24bff); }
 #board-foot .cl-table-wrap { border-top: 3px solid #2bd9ff; }
@@ -1275,7 +1284,8 @@ body:has(.modal:not([hidden])) #installBar{display:none!important}
         <p class="cond-title">Conditions de participation</p>
         <ul>
           <li>Pour jouer en compétition, venir avec la <b>carte étudiant</b> ou le <b>QR code ENT</b> : au minimum <b>4 joueurs sur 5</b> de l'équipe.</li>
-          <li>Récompense : <b>un ticket pour chaque joueur de l'équipe</b>, utilisable en période creuse comme en heure pleine.</li>
+          <li>Récompense : <b>un ticket pour chaque joueur de l'équipe à partir de 5 victoires</b>, utilisable en période creuse comme en heure pleine.</li>
+          <li>Matchs : le score s'entre une fois le match accepté par l'adversaire, avec <b>2 matchs maximum contre la même équipe</b> (aller et retour).</li>
         </ul>
       </div>
       <div class="cl-venue big"><div class="cl-venue-logo" role="img" aria-label="Logo Teams5 Amiens"></div><div class="cl-venue-txt"><span class="cl-venue-k">Où jouer</span><b>Teams5 Amiens</b><span class="cl-venue-addr">25 rue le Tintoret, 80080 Amiens</span><span>Lieu des matchs de compétition de foot à 5 · 6 terrains en pelouse synthétique</span><a href="https://www.google.com/maps/search/?api=1&amp;query=Teams5+Amiens+25+rue+le+Tintoret+80080+Amiens" target="_blank" rel="noopener noreferrer">Voir sur la carte</a></div></div>
@@ -1325,7 +1335,8 @@ body:has(.modal:not([hidden])) #installBar{display:none!important}
         <p class="cond-title">Conditions de participation</p>
         <ul>
           <li>Padel compétition <b>uniquement en 2V2</b> : les <b>deux joueurs</b> viennent avec la <b>carte étudiant</b> ou le <b>QR code ENT</b>.</li>
-          <li>Récompense : <b>un ticket pour chaque joueur de l'équipe</b>, utilisable en période creuse comme en heure pleine.</li>
+          <li>Récompense : <b>un ticket pour chaque joueur de l'équipe à partir de 5 victoires</b>, utilisable en période creuse comme en heure pleine.</li>
+          <li>Matchs : le score s'entre une fois le match accepté par l'adversaire, avec <b>2 matchs maximum contre la même équipe</b> (aller et retour).</li>
         </ul>
       </div>
       <div class="cl-venue big"><div class="cl-venue-logo" role="img" aria-label="Logo Teams5 Amiens"></div><div class="cl-venue-txt"><span class="cl-venue-k">Où jouer</span><b>Teams5 Amiens</b><span class="cl-venue-addr">25 rue le Tintoret, 80080 Amiens</span><span>Lieu des matchs de compétition de padel, en 2V2 · 2 courts de padel</span><a href="https://www.google.com/maps/search/?api=1&amp;query=Teams5+Amiens+25+rue+le+Tintoret+80080+Amiens" target="_blank" rel="noopener noreferrer">Voir sur la carte</a></div></div>
@@ -2310,32 +2321,35 @@ body:has(.modal:not([hidden])) #installBar{display:none!important}
         box.replaceChildren(...out);
       }
       async function loadTeams() {
+        // Données reconstruites à chaque appel dans un objet local : sinon chaque rechargement ajoutait de nouveau les résultats (classement compté en double, triple…).
+        let T = { foot: [], padel: [], matchs_foot: [], matchs_padel: [] };
         for (const url of TEAMS_URLS) {
           try {
             const r = await fetch(url + "?v=" + Math.floor(Date.now() / 300000)); if (!r.ok) continue;
             const d = await r.json();
             const arr = (v) => (Array.isArray(v) ? v : []);
-            teams = { foot: arr(d.foot), padel: arr(d.padel), matchs_foot: arr(d.matchs_foot), matchs_padel: arr(d.matchs_padel) };
+            T = { foot: arr(d.foot), padel: arr(d.padel), matchs_foot: arr(d.matchs_foot), matchs_padel: arr(d.matchs_padel) };
             break;
           } catch (e) { console.warn("[UPJV SPORT · Compétition] Lecture impossible : " + url, e); }
         }
         if (window.UPJV_SB) {
           try {
             const { data } = await window.UPJV_SB.rpc("public_teams");
-            const haveFoot = new Set(teams.foot.map((t) => norm(t.equipe || t.nom)));
-            const havePadel = new Set(teams.padel.map((t) => (t.tournoi || t.categorie) + "|" + norm(t.equipe || t.nom)));
+            const haveFoot = new Set(T.foot.map((t) => norm(t.equipe || t.nom)));
+            const havePadel = new Set(T.padel.map((t) => (t.tournoi || t.categorie) + "|" + norm(t.equipe || t.nom)));
             (data || []).forEach((t) => {
-              if (t.category === "Foot à 5") { if (!haveFoot.has(norm(t.name))) teams.foot.push({ categorie: t.category, equipe: t.name }); }
-              else if (!havePadel.has(t.category + "|" + norm(t.name))) teams.padel.push({ tournoi: t.category, equipe: t.name });
+              if (t.category === "Foot à 5") { if (!haveFoot.has(norm(t.name))) T.foot.push({ categorie: t.category, equipe: t.name }); }
+              else if (!havePadel.has(t.category + "|" + norm(t.name))) T.padel.push({ tournoi: t.category, equipe: t.name });
             });
             const { data: res } = await window.UPJV_SB.rpc("public_results", { p_category: "Foot à 5" });
-            (res || []).forEach((r) => teams.matchs_foot.push({ categorie: "Foot à 5", domicile: r.home, exterieur: r.away, score: [r.score_home, r.score_away] }));
+            (res || []).forEach((r) => T.matchs_foot.push({ categorie: "Foot à 5", domicile: r.home, exterieur: r.away, score: [r.score_home, r.score_away] }));
             for (const c of ["2V2"]) {
               const { data: pr } = await window.UPJV_SB.rpc("public_results", { p_category: c });
-              (pr || []).forEach((r) => teams.matchs_padel.push({ tournoi: c, domicile: r.home, exterieur: r.away, score: [r.score_home, r.score_away] }));
+              (pr || []).forEach((r) => T.matchs_padel.push({ tournoi: c, domicile: r.home, exterieur: r.away, score: [r.score_home, r.score_away] }));
             }
           } catch (e) { console.warn("[UPJV SPORT · Compétition] Équipes validées indisponibles", e); }
         }
+        teams = T;
         board("foot"); board("padel");
       }
       board("foot"); board("padel"); loadTeams();
@@ -2382,43 +2396,45 @@ body:has(.modal:not([hidden])) #installBar{display:none!important}
         });
         return ul;
       }
-      // Gérer mon inscription : infirmerie, nouveau joueur, quitter (foot, padel 1V1 et 2V2)
+      // Gérer mon inscription : infirmerie, nouveau joueur (capitaine seulement), quitter l'équipe ou la supprimer (capitaine)
       function manageBox(team, cat, reload) {
-        const solo = cat === "1V1", members = team.members || [], me = members.find((m) => m.me) || {}, sick = members.filter((m) => m.infirmary);
+        const solo = cat === "1V1", members = team.members || [], me = members.find((m) => m.me) || {}, sick = members.filter((m) => m.infirmary), isCap = !!team.is_captain;
         const box = tx("div", "cl-team-box cl-manage"), row = tx("div", "cl-mrow"), zone = tx("div", "");
         box.append(tx("h2", "", "Gérer mon inscription" + (cat === "Foot à 5" ? "" : " · " + cat)));
         const btn = (label, cls, fn) => { const b = tx("button", "cl-btn " + (cls || ""), label); b.type = "button"; b.addEventListener("click", () => fn(b)); return b; };
         const fail = (el, err) => { el.disabled = false; zone.prepend(tx("p", "cl-opp-msg", dbError(err))); };
+        const nameOf = (m) => (m.prenom + " " + (m.nom || "").toUpperCase()).trim();
         if (!solo) {
-          box.append(tx("p", "cl-team-note", "Blessé ou indisponible ? Passe à l'infirmerie : tu te grises et ton équipe peut te faire remplacer, sans toucher aux autres joueurs."));
+          box.append(tx("p", "cl-team-note", "Blessé ou indisponible ? Passe à l'infirmerie : tu te grises et ton capitaine peut te faire remplacer, sans toucher aux autres joueurs."));
           row.append(btn(me.infirmary ? "Je suis de retour" : "Passer à l'infirmerie", "", async (b) => {
             b.disabled = true;
             const { error } = await SB.rpc("set_infirmary", { p_category: cat, p_on: !me.infirmary });
             if (error) return fail(b, error);
             reload();
           }));
-          if (sick.length) row.append(btn("Nouveau joueur", "", async (b) => {
-            b.disabled = true;
-            const { data, error } = await SB.rpc("candidates", { p_category: cat });
-            b.disabled = false;
-            if (error) return fail(b, error);
+          if (sick.length && isCap) row.append(btn("Nouveau joueur", "", () => {
             const sub = tx("div", "cl-mpop");
             sub.append(tx("h2", "", "Nouveau joueur"));
             let sel = null;
             if (sick.length > 1) {
               sub.append(tx("p", "cl-team-note", "Qui remplace-t-il ?"));
               sel = document.createElement("select");
-              sick.forEach((m) => { const o = document.createElement("option"); o.value = m.id; o.textContent = (m.prenom + " " + (m.nom || "").toUpperCase()).trim(); sel.append(o); });
+              sick.forEach((m) => { const o = document.createElement("option"); o.value = m.id; o.textContent = nameOf(m); sel.append(o); });
               sub.append(sel);
-            } else sub.append(tx("p", "cl-team-note", "Il prend la place de " + (sick[0].prenom + " " + (sick[0].nom || "").toUpperCase()).trim() + ". Choisis un joueur inscrit sur le site :"));
-            const list = data || [];
-            if (!list.length) { sub.append(tx("p", "cl-team-note", "Aucun joueur disponible pour l'instant : il doit d'abord créer son compte sur le site.")); zone.replaceChildren(sub); return; }
-            const q = document.createElement("input"); q.type = "search"; q.placeholder = "Rechercher un nom"; q.setAttribute("aria-label", "Rechercher un joueur");
-            const tb = document.createElement("tbody"), table = tx("table", "cl-cand"); table.append(tb);
-            const draw = () => {
-              const f = q.value.trim().toLowerCase();
-              tb.replaceChildren(...list.filter((c) => (c.prenom + " " + c.nom).toLowerCase().includes(f)).map((c) => {
-                const tr = document.createElement("tr"), td1 = tx("td", "", (c.prenom + " " + (c.nom || "").toUpperCase()).trim()), td2 = tx("td", ""), add = tx("button", "", "Ajouter");
+            } else sub.append(tx("p", "cl-team-note", "Il prend la place de " + nameOf(sick[0]) + ". Cherche le joueur par son prénom ou son nom (3 lettres minimum) : il doit déjà avoir un compte sur le site."));
+            const q = document.createElement("input"); q.type = "search"; q.placeholder = "Prénom ou nom"; q.autocomplete = "off"; q.setAttribute("aria-label", "Rechercher un joueur");
+            const info = tx("p", "cl-team-note", "Tape au moins 3 lettres."), tb = document.createElement("tbody"), table = tx("table", "cl-cand"); table.append(tb);
+            let timer = 0, seq = 0;
+            const draw = async () => {
+              const term = q.value.trim(), mine = ++seq;
+              if (term.length < 3) { tb.replaceChildren(); info.textContent = "Tape au moins 3 lettres."; return; }
+              const { data, error } = await SB.rpc("candidates", { p_category: cat, p_q: term });
+              if (mine !== seq) return;
+              if (error) { tb.replaceChildren(); info.textContent = dbError(error); return; }
+              const list = data || [];
+              info.textContent = list.length ? "" : "Aucun joueur trouvé : il doit d'abord créer son compte sur le site.";
+              tb.replaceChildren(...list.map((c) => {
+                const tr = document.createElement("tr"), td1 = tx("td", "", nameOf(c)), td2 = tx("td", ""), add = tx("button", "", "Ajouter");
                 add.type = "button";
                 add.addEventListener("click", async () => {
                   if (add.dataset.ok !== "1") { add.dataset.ok = "1"; add.textContent = "Confirmer"; return; }
@@ -2430,25 +2446,29 @@ body:has(.modal:not([hidden])) #installBar{display:none!important}
                 td2.append(add); tr.append(td1, td2); return tr;
               }));
             };
-            q.addEventListener("input", draw); draw();
-            sub.append(q, table); zone.replaceChildren(sub);
+            q.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(draw, 300); });
+            sub.append(q, info, table); zone.replaceChildren(sub); q.focus();
           }));
+          else if (sick.length) box.append(tx("p", "cl-team-note", "Un joueur est à l'infirmerie : seul le capitaine peut ajouter son remplaçant."));
         }
-        row.append(btn("Quitter la compétition", "danger", () => {
+        // Quitter : un joueur part seul (foot, équipe de plus de 4) ; le capitaine supprime l'équipe entière.
+        const canLeaveAlone = !isCap && !solo && cat === "Foot à 5" && members.length > 4;
+        const leave = (label, text, okLabel) => btn(label, "danger", () => {
           const sub = tx("div", "cl-mpop warn"), r2 = tx("div", "cl-mrow");
-          sub.append(tx("h2", "", "Attention"));
-          sub.append(tx("p", "cl-team-note", solo
-            ? "Ton inscription au 1V1 sera supprimée : ton nom disparaît du tableau et de la liste des adversaires. Tu pourras t'inscrire de nouveau plus tard."
-            : "Le duo ou l'équipe « " + team.name + " » sera supprimé pour tous ses joueurs, avec ses propositions de match. Cette action est définitive."));
-          r2.append(btn("Oui, supprimer", "danger solid", async (b) => {
+          sub.append(tx("h2", "", "Attention"), tx("p", "cl-team-note", text));
+          r2.append(btn(okLabel, "danger solid", async (b) => {
             b.disabled = true;
             const { error } = await SB.rpc("leave_team", { p_category: cat });
             if (error) return fail(b, error);
             reload();
           }), btn("Annuler", "", () => zone.replaceChildren()));
           sub.append(r2); zone.replaceChildren(sub);
-        }));
+        });
+        if (solo) row.append(leave("Quitter la compétition", "Ton inscription au 1V1 sera supprimée : ton nom disparaît du tableau et de la liste des adversaires. Tu pourras t'inscrire de nouveau plus tard.", "Oui, supprimer"));
+        else if (isCap) row.append(leave(cat === "Foot à 5" ? "Supprimer mon équipe" : "Supprimer mon duo", "« " + team.name + " » sera supprimé pour tous ses joueurs, avec ses propositions de match. Cette action est définitive. S'il y a déjà des résultats confirmés, contacte les organisateurs pour le retirer.", "Oui, supprimer"));
+        else if (canLeaveAlone) row.append(leave("Quitter l'équipe", "Tu quittes l'équipe « " + team.name + " ». Les autres joueurs restent inscrits.", "Oui, quitter"));
         box.append(row, zone);
+        if (!solo && !isCap && !canLeaveAlone) box.append(tx("p", "cl-team-note", cat === "Foot à 5" ? "Ton équipe n'a que 4 joueurs : tu ne peux pas la quitter. Passe à l'infirmerie pour te faire remplacer, ou demande au capitaine de la supprimer." : "Dans un duo, seul le capitaine peut le supprimer. Si tu es blessé, passe à l'infirmerie : ton capitaine pourra te remplacer."));
         return box;
       }
       const nm2 = (r) => (r.prenom + " " + (r.nom || "").toUpperCase()).trim();
@@ -2458,6 +2478,12 @@ body:has(.modal:not([hidden])) #installBar{display:none!important}
         const { data, error } = await SB.rpc("my_results", { p_category: cat }), list = error ? [] : (data || []);
         const box = tx("div", "cl-team-box cl-res"), zone = tx("p", "cl-opp-msg", "");
         box.append(tx("h2", "", padel ? "Résultats · " + cat : "Résultats des matchs"));
+        if (team.ticket_goal) {
+          const w = Number(team.wins) || 0, goal = Number(team.ticket_goal);
+          box.append(tx("p", "cl-team-note cl-ticket", w >= goal
+            ? "Objectif atteint : " + w + " victoires, chaque joueur de l'équipe a droit à un ticket." + (team.ticket_given ? " Tickets déjà remis." : "")
+            : "Ticket : " + w + " / " + goal + " victoires. À " + goal + " victoires, chaque joueur de l'équipe a droit à un ticket."));
+        }
         const btn = (label, cls, fn) => { const b = tx("button", "cl-btn " + (cls || ""), label); b.type = "button"; b.addEventListener("click", async () => { b.disabled = true; zone.textContent = ""; const err = await fn(); if (err) { b.disabled = false; zone.textContent = dbError(err); } else reload(); }); return b; };
         const label = (r) => team.name + " " + r.mine + " - " + r.theirs + " " + r.other;
         const todo = list.filter((r) => r.can_answer), rest = list.filter((r) => !r.can_answer);
@@ -2471,17 +2497,21 @@ body:has(.modal:not([hidden])) #installBar{display:none!important}
           const line = tx("div", "cl-line"), g = tx("div", "cl-grow"), st = r.status === "confirmed" ? ["confirmé", "ok"] : r.status === "disputed" ? ["contesté", "bad"] : ["en attente", ""];
           g.append(tx("b", "", label(r)));
           if (r.status === "pending") g.append(tx("small", "", "En attente de la confirmation de " + r.other + "."));
-          if (r.status === "disputed") g.append(tx("small", "", "Contesté : l'équipe UPJV SPORT va trancher."));
+          if (r.status === "disputed") g.append(tx("small", "", r.entered_by_me ? r.other + " conteste ce score. Retire ton résultat pour en saisir un nouveau, ou attends que l'équipe UPJV SPORT tranche." : "Contesté : l'équipe UPJV SPORT va trancher."));
           line.append(g, tx("span", "cl-badge " + st[1], st[0]));
-          if (r.status === "pending" && r.entered_by_me && team.is_captain) line.append(btn("Annuler", "", async () => (await SB.rpc("cancel_result", { p_id: r.id })).error));
+          if ((r.status === "pending" || r.status === "disputed") && r.entered_by_me && team.is_captain) line.append(btn(r.status === "disputed" ? "Retirer" : "Annuler", "", async () => (await SB.rpc("cancel_result", { p_id: r.id })).error));
           box.append(line);
         });
         if (!list.length) box.append(tx("p", "cl-team-note", (padel ? "Aucun résultat pour l'instant. Après un match, entre le score en sets ici : l'adversaire le confirme et ta fiche victoires-défaites se met à jour." : "Aucun résultat pour l'instant. Après un match, le capitaine entre le score ici : l'équipe adverse le confirme.")));
-        if (team.is_captain && opps && opps.length) {
+        // Seules les équipes dont le match est accepté (et pas déjà jouées le maximum de fois) peuvent recevoir un score.
+        const maxM = Number(team.matchs_max) || 2, hasInfo = (opps || []).some((o) => "accepted" in o);
+        const playable = hasInfo ? (opps || []).filter((o) => o.accepted && !(o.played >= maxM)) : (opps || []);
+        if (team.is_captain && hasInfo && !playable.length) box.append(tx("p", "cl-team-note", "Tu pourras entrer un score dès qu'une équipe aura accepté ton match (voir « Organiser un match »). Maximum " + maxM + " matchs contre la même équipe."), zone);
+        else if (team.is_captain && playable.length) {
           const form = tx("div", "cl-score"), sel = document.createElement("select"), a = document.createElement("input"), b2 = document.createElement("input");
           sel.setAttribute("aria-label", "Équipe adverse");
-          opps.forEach((o) => { const op = document.createElement("option"); op.value = o.id; op.textContent = o.name; sel.append(op); });
-          [a, b2].forEach((i, k) => { i.type = "number"; i.min = "0"; i.max = "99"; i.required = true; i.setAttribute("aria-label", k ? "Score de l'adversaire" : "Mon score"); if (padel) i.max = "9"; });
+          playable.forEach((o) => { const op = document.createElement("option"); op.value = o.id; op.textContent = o.name; sel.append(op); });
+          [a, b2].forEach((i, k) => { i.type = "number"; i.min = "0"; i.max = "99"; i.required = true; i.setAttribute("aria-label", k ? "Score de l'adversaire" : "Mon score"); if (padel) i.max = String(Number(team.sets_max) || 3); });
           form.append(tx("span", "", padel ? "Moi" : "Mon équipe"), a, tx("span", "", "contre"), sel, b2);
           const go = btn(padel && cat === "1V1" ? "Envoyer à l'adversaire" : "Envoyer au capitaine adverse", "go", async () => {
             if (a.value === "" || b2.value === "") return { message: "Entre les deux scores." };
@@ -2491,7 +2521,7 @@ body:has(.modal:not([hidden])) #installBar{display:none!important}
             if (e2) console.warn("[Compétition] e-mail non envoyé", e2);
             return null;
           });
-          box.append(tx("p", "cl-team-note", (padel ? "Tu as joué un match ? Entre les sets gagnés de chaque côté (pas d'égalité) : l'adversaire confirme par e-mail." : "Tu as joué un match ? Entre le score : le capitaine adverse le confirme par e-mail.")), form, go, zone);
+          box.append(tx("p", "cl-team-note", (padel ? "Tu as joué un match ? Entre les sets gagnés de chaque côté (de 0 à " + (Number(team.sets_max) || 3) + ", pas d'égalité) : l'adversaire confirme par e-mail." : "Tu as joué un match ? Entre le score : le capitaine adverse le confirme par e-mail.")), form, go, zone);
         } else box.append(zone);
         return box;
       }
@@ -2552,7 +2582,7 @@ body:has(.modal:not([hidden])) #installBar{display:none!important}
           else {
             const grid = tx("div", "cl-opps");
             opps.forEach((o) => {
-              const card = tx("div", "cl-opp"), btn = tx("button", "", o.already_asked ? "Proposition envoyée" : "Proposer un match"), msg = tx("span", "cl-opp-msg");
+              const card = tx("div", "cl-opp"), btn = tx("button", "", o.accepted ? "Match accepté" : o.already_asked ? "Proposition en cours" : "Proposer un match"), msg = tx("span", "cl-opp-msg");
               btn.type = "button"; btn.disabled = !!o.already_asked;
               btn.addEventListener("click", async () => {
                 btn.disabled = true; msg.textContent = "";
@@ -2615,7 +2645,7 @@ body:has(.modal:not([hidden])) #installBar{display:none!important}
           else {
             const grid = tx("div", "cl-opps");
             opps.forEach((o) => {
-              const card = tx("div", "cl-opp"), btn = tx("button", "", o.already_asked ? "Proposition envoyée" : "Proposer un match"), msg = tx("span", "cl-opp-msg");
+              const card = tx("div", "cl-opp"), btn = tx("button", "", o.accepted ? "Match accepté" : o.already_asked ? "Proposition en cours" : "Proposer un match"), msg = tx("span", "cl-opp-msg");
               btn.type = "button"; btn.disabled = !!o.already_asked;
               btn.addEventListener("click", async () => {
                 btn.disabled = true; msg.textContent = "";
@@ -2687,7 +2717,8 @@ body:has(.modal:not([hidden])) #installBar{display:none!important}
         const { data, error } = await SB.rpc("admin_overview");
         if (error) { adminBody.replaceChildren(tx("p", "cl-team-note", dbError(error))); return; }
         const reload = () => loadAdmin();
-        const nTodo = (data.results || []).filter((r) => r.status === "disputed").length + (data.users || []).filter((u) => u.pending).length;
+        const tk = await SB.rpc("admin_tickets"), tkData = !tk.error && tk.data && Array.isArray(tk.data.teams) ? tk.data : null;
+        const nTodo = (data.results || []).filter((r) => r.status === "disputed").length + (data.users || []).filter((u) => u.pending).length + (tkData ? tkData.teams.filter((t) => t.ticket && !t.given).length : 0);
         setBadge(nTodo);
         const mk = (title) => { const b = tx("div", "cl-team-box cl-manage cl-res"); b.append(tx("h2", "", title)); return b; };
         const act = (label, cls, fn) => { const b = tx("button", "cl-btn " + (cls || ""), label); b.type = "button"; b.addEventListener("click", async () => { if (cls && cls.includes("danger") && !cls.includes("solid") && b.dataset.ok !== "1") { b.dataset.ok = "1"; b.textContent = "Confirmer ?"; return; } b.disabled = true; const { error: e } = await fn(); if (e) { b.disabled = false; alert(dbError(e)); } else reload(); }); return b; };
@@ -2700,7 +2731,7 @@ body:has(.modal:not([hidden])) #installBar{display:none!important}
           const line = tx("div", "cl-line"), g = tx("div", "cl-grow"), a = document.createElement("input"), b2 = document.createElement("input");
           [a, b2].forEach((i) => { i.type = "number"; i.min = "0"; i.max = "99"; });
           a.value = r.score_a; b2.value = r.score_b;
-          g.append(tx("b", "", r.home + "  –  " + r.away), tx("small", "", "Score annoncé par " + r.home + " : " + r.score_a + " - " + r.score_b));
+          g.append(tx("b", "", r.home + "  –  " + r.away), tx("small", "", (r.category === "Foot à 5" ? "Foot à 5" : "Padel " + (r.category || "")) + " · Score annoncé par " + r.home + " : " + r.score_a + " - " + r.score_b));
           const st = r.status === "confirmed" ? ["confirmé", "ok"] : r.status === "disputed" ? ["contesté", "bad"] : ["en attente", ""];
           line.append(g, tx("span", "cl-badge " + st[1], st[0]), a, tx("span", "", "-"), b2);
           if (r.status !== "confirmed") line.append(act("Valider", "go", () => SB.rpc("admin_decide_result", { p_id: r.id, p_action: "confirm", p_a: parseInt(a.value, 10), p_b: parseInt(b2.value, 10) })));
@@ -2708,6 +2739,22 @@ body:has(.modal:not([hidden])) #installBar{display:none!important}
           rb.append(line);
         });
         out.push(rb);
+        // tickets : équipes qui ont atteint le nombre de victoires demandé
+        if (tkData) {
+          const goal = tkData.goal || 5, tkb = mk("Tickets · à partir de " + goal + " victoires"), rows = tkData.teams;
+          if (!rows.length) tkb.append(tx("p", "cl-team-note", "Aucune équipe n'a encore de victoire confirmée."));
+          rows.slice(0, 40).forEach((t) => {
+            const line = tx("div", "cl-line"), g = tx("div", "cl-grow"), pl = (n) => (n > 1 ? "s" : "");
+            g.append(tx("b", "", t.name + "  ·  " + (t.category === "Foot à 5" ? "Foot à 5" : "Padel " + t.category)),
+              tx("small", "", t.wins + " victoire" + pl(t.wins) + " contre " + t.opponents + " équipe" + pl(t.opponents) + " différente" + pl(t.opponents)),
+              tx("small", "", (t.members || []).map((m) => nm2(m) + " <" + m.email + ">").join("  ·  ")));
+            line.append(g);
+            if (t.ticket) line.append(tx("span", "cl-badge " + (t.given ? "ok" : "bad"), t.given ? "tickets remis" : "tickets à remettre"), act(t.given ? "Annuler « remis »" : "Marquer « remis »", t.given ? "" : "go", () => SB.rpc("admin_set_ticket", { p_team: t.id, p_given: !t.given })));
+            else line.append(tx("span", "cl-badge", "encore " + (goal - t.wins)));
+            tkb.append(line);
+          });
+          out.push(tkb);
+        }
         // équipes
         const tb = mk("Inscriptions · " + (data.teams || []).length);
         if (!(data.teams || []).length) tb.append(tx("p", "cl-team-note", "Aucune inscription pour l'instant."));
