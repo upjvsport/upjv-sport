@@ -2230,7 +2230,7 @@ body:has(.modal:not([hidden])) #installBar{display:none!important}
       // Tableaux d'affichage : équipes validées dans equipes.json (dépôt GitHub, sinon copie à côté de la page)
       // + les inscriptions envoyées depuis ce navigateur, affichées « en attente » jusqu'à leur validation.
       const TEAMS_URLS = ["https://raw.githubusercontent.com/upjvsport/upjv-sport/main/equipes.json", "equipes.json"];
-      const POOLS = { foot: ["Foot à 5"], padel: ["1V1", "2V2"] };
+      const POOLS = { foot: ["Foot à 5"], padel: ["2V2"] };
       const POOL_LABEL = { "1V1": "1 contre 1", "2V2": "2 contre 2" };
       const norm = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
       let teams = { foot: [], padel: [], matchs_foot: [], matchs_padel: [] };
@@ -2330,7 +2330,7 @@ body:has(.modal:not([hidden])) #installBar{display:none!important}
             });
             const { data: res } = await window.UPJV_SB.rpc("public_results", { p_category: "Foot à 5" });
             (res || []).forEach((r) => teams.matchs_foot.push({ categorie: "Foot à 5", domicile: r.home, exterieur: r.away, score: [r.score_home, r.score_away] }));
-            for (const c of ["1V1", "2V2"]) {
+            for (const c of ["2V2"]) {
               const { data: pr } = await window.UPJV_SB.rpc("public_results", { p_category: c });
               (pr || []).forEach((r) => teams.matchs_padel.push({ tournoi: c, domicile: r.home, exterieur: r.away, score: [r.score_home, r.score_away] }));
             }
