@@ -869,6 +869,38 @@ body.view-admin .menu > a[href="#admin"]::after { content: ""; position: absolut
 .cl-res .cl-btn.go { background: #2bd9ff; border-color: #2bd9ff; color: #04102c; }
 .cl-res .cl-btn:disabled { opacity: .5; cursor: default; }
 #admin .cl-btn.go { background: #E0112B; border-color: #E0112B; color: white; }
+.ad-tabs { display: flex; gap: 6px; margin: 4px 0 18px; overflow-x: auto; padding-bottom: 6px; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+.ad-tab { flex: 0 0 auto; padding: 11px 18px; border: 1px solid rgba(255,255,255,0.3); border-radius: 24px; background: transparent; color: #fff; font: inherit; font-size: 12px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; white-space: nowrap; }
+.ad-tab:hover { border-color: #fff; }
+.ad-tab.on { background: #E0112B; border-color: #E0112B; }
+.ad-n { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; margin-left: 8px; padding: 0 6px; border-radius: 10px; background: #fff; color: #E0112B; font-size: 11px; letter-spacing: 0; }
+.ad-tab.on .ad-n { background: #fff; color: #E0112B; }
+.ad-toast { margin: 0 0 16px; padding: 12px 16px; border-left: 4px solid #5df2a0; background: rgba(93,242,160,0.12); color: #dfffee; font-size: 14px; }
+.ad-toast.bad { border-left-color: #ff8a98; background: rgba(255,138,152,0.14); color: #ffe3e7; }
+.ad-toast[hidden] { display: none; }
+.ad-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 18px; }
+.ad-tile { display: flex; flex-direction: column; gap: 4px; padding: 16px 18px; background: rgba(4,8,36,0.72); border: 1px solid rgba(255,255,255,0.16); border-top: 3px solid #E0112B; color: #fff; }
+.ad-tile .ad-k { font-size: 11px; font-weight: 800; letter-spacing: 2.5px; text-transform: uppercase; color: #ff8a98; }
+.ad-tile b { font-size: 40px; line-height: 1.05; font-weight: 900; }
+.ad-tile small { font-size: 12px; color: #c4cee3; }
+.ad-bars { display: grid; grid-template-columns: repeat(14, 1fr); gap: 6px; align-items: end; margin: 10px 0 6px; }
+.ad-col { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.ad-pair { display: flex; align-items: flex-end; gap: 2px; height: 92px; }
+.ad-pair i { display: block; width: 8px; min-height: 2px; }
+.ad-b1 { background: #E0112B; } .ad-b2 { background: #2bd9ff; }
+.ad-col span { font-size: 10px; color: #aeb9d0; }
+.ad-dot { display: inline-block; width: 10px; height: 10px; margin-right: 4px; } .ad-dot.r { background: #E0112B; } .ad-dot.c { background: #2bd9ff; }
+.ad-filters { display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0 12px; }
+.ad-in, #admin .cl-score input[type="email"] { padding: 11px 14px; border: 1px solid rgba(255,255,255,0.3); background: rgba(4,8,36,0.8); color: #fff; font: inherit; font-size: 15px; max-width: 100%; }
+.ad-filters .ad-in { flex: 1 1 240px; }
+#admin .cl-choice .ad-in { width: 100%; max-width: 420px; display: block; margin: 8px 0 12px; }
+#admin .cl-score .ad-in { flex: 1 1 260px; }
+.ad-members { display: flex; flex-direction: column; gap: 6px; padding-left: 4px; }
+.ad-mem { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 6px 0; font-size: 13px; color: #dbe4f2; border-top: 1px dashed rgba(255,255,255,0.12); }
+.ad-memname { flex: 1 1 240px; min-width: 0; word-break: break-word; }
+.ad-mem .cl-btn { padding: 7px 12px; font-size: 11px; letter-spacing: 1.5px; }
+.cl-line > .cl-btn.danger.solid, #admin .cl-btn.danger.solid { background: #E0112B; border-color: #E0112B; color: #fff; }
+@media (max-width: 640px) { .ad-tile b { font-size: 32px; } .ad-tab { padding: 10px 14px; } .ad-pair i { width: 5px; } }
 .cl-pending { max-width: 560px; margin-bottom: 30px; padding: 22px 26px; background: rgba(4,8,36,0.72); border: 1px solid rgba(255,255,255,0.18); border-left: 4px solid #ffd24d; color: #dfe7f5; font-size: 16px; line-height: 1.55; }
 .cl-pending[hidden] { display: none; }
 .cl-pending p { margin: 0; }
@@ -2708,89 +2740,253 @@ body:has(.modal:not([hidden])) #installBar{display:none!important}
         b.hidden = !n; b.textContent = n > 99 ? "99+" : String(n);
         navAdmin.setAttribute("aria-label", n ? "Admin, " + n + " à traiter" : "Admin");
       }
-      async function loadAdmin() {
-        navAdmin.hidden = true;
-        if (!SB || !window.UPJV_USER) { adminBody.replaceChildren(tx("p", "cl-team-note", "Connecte-toi avec un compte organisateur.")); return; }
-        const { data: isAdm } = await SB.rpc("is_admin");
-        navAdmin.hidden = !isAdm;
-        if (!isAdm) { adminBody.replaceChildren(tx("p", "cl-team-note", "Accès réservé aux organisateurs.")); return; }
-        const { data, error } = await SB.rpc("admin_overview");
-        if (error) { adminBody.replaceChildren(tx("p", "cl-team-note", dbError(error))); return; }
-        const reload = () => loadAdmin();
-        const tk = await SB.rpc("admin_tickets"), tkData = !tk.error && tk.data && Array.isArray(tk.data.teams) ? tk.data : null;
-        const nTodo = (data.results || []).filter((r) => r.status === "disputed").length + (data.users || []).filter((u) => u.pending).length + (tkData ? tkData.teams.filter((t) => t.ticket && !t.given).length : 0);
-        setBadge(nTodo);
-        const mk = (title) => { const b = tx("div", "cl-team-box cl-manage cl-res"); b.append(tx("h2", "", title)); return b; };
-        const act = (label, cls, fn) => { const b = tx("button", "cl-btn " + (cls || ""), label); b.type = "button"; b.addEventListener("click", async () => { if (cls && cls.includes("danger") && !cls.includes("solid") && b.dataset.ok !== "1") { b.dataset.ok = "1"; b.textContent = "Confirmer ?"; return; } b.disabled = true; const { error: e } = await fn(); if (e) { b.disabled = false; alert(dbError(e)); } else reload(); }); return b; };
-        const out = [];
-        // résultats
-        const rb = mk("Résultats à traiter");
-        const todo = (data.results || []).filter((r) => r.status !== "confirmed"), done = (data.results || []).filter((r) => r.status === "confirmed");
-        if (!todo.length) rb.append(tx("p", "cl-team-note", "Aucun résultat en attente ni contesté."));
-        [...todo, ...done.slice(0, 15)].forEach((r) => {
-          const line = tx("div", "cl-line"), g = tx("div", "cl-grow"), a = document.createElement("input"), b2 = document.createElement("input");
-          [a, b2].forEach((i) => { i.type = "number"; i.min = "0"; i.max = "99"; });
-          a.value = r.score_a; b2.value = r.score_b;
-          g.append(tx("b", "", r.home + "  –  " + r.away), tx("small", "", (r.category === "Foot à 5" ? "Foot à 5" : "Padel " + (r.category || "")) + " · Score annoncé par " + r.home + " : " + r.score_a + " - " + r.score_b));
-          const st = r.status === "confirmed" ? ["confirmé", "ok"] : r.status === "disputed" ? ["contesté", "bad"] : ["en attente", ""];
-          line.append(g, tx("span", "cl-badge " + st[1], st[0]), a, tx("span", "", "-"), b2);
-          if (r.status !== "confirmed") line.append(act("Valider", "go", () => SB.rpc("admin_decide_result", { p_id: r.id, p_action: "confirm", p_a: parseInt(a.value, 10), p_b: parseInt(b2.value, 10) })));
-          line.append(act("Supprimer", "danger", () => SB.rpc("admin_decide_result", { p_id: r.id, p_action: "delete" })));
-          rb.append(line);
+      // ADMIN COMPLET : chiffres, équipes, matchs, comptes, tickets, réglages, journal (tout est contrôlé par la base)
+      let adminTab = "dash", adminGen = 0, adminNote = "", adF = { tq: "", tc: "", mr: "todo", mp: "" };
+      const ADMIN_TABS = [["dash", "Chiffres"], ["equipes", "Équipes"], ["matchs", "Matchs"], ["comptes", "Comptes"], ["tickets", "Tickets"], ["reglages", "Réglages"], ["journal", "Journal"]];
+      const fdate = (s) => { try { return new Date(s).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }); } catch (e) { return ""; } };
+      const catLabel = (c) => (c === "Foot à 5" ? "Foot à 5" : "Padel " + c);
+      const plural = (n, a, b) => n + " " + (n > 1 ? b : a);
+      const csvCell = (v) => { let s = v == null ? "" : String(v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[";\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+      function downloadCSV(name, rows) {
+        const blob = new Blob(["﻿" + rows.map((r) => r.map(csvCell).join(";")).join("\r\n")], { type: "text/csv;charset=utf-8" });
+        const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+      }
+      function adToast(msg, bad) { const el = $("ad-toast"); if (!el) return; el.textContent = msg; el.className = "ad-toast" + (bad ? " bad" : ""); el.hidden = !msg; if (msg) { clearTimeout(adToast.t); adToast.t = setTimeout(() => { el.hidden = true; }, 7000); } }
+      const adMk = (title, sub) => { const b = tx("div", "cl-team-box cl-manage cl-res"); b.append(tx("h2", "", title)); if (sub) b.append(tx("p", "cl-team-note", sub)); return b; };
+      // Bouton d'action : « danger » demande une 2e pression ; l'erreur s'affiche dans le bandeau, la réussite recharge la section.
+      const adAct = (label, cls, fn, okMsg) => {
+        const b = tx("button", "cl-btn " + (cls || ""), label); b.type = "button";
+        b.addEventListener("click", async () => {
+          if (cls && cls.includes("danger") && !cls.includes("solid") && b.dataset.ok !== "1") { b.dataset.ok = "1"; b.textContent = "Confirmer ?"; setTimeout(() => { if (b.isConnected && !b.disabled) { b.dataset.ok = ""; b.textContent = label; } }, 5000); return; }
+          b.disabled = true; const { error: e } = await fn();
+          if (e) { b.disabled = false; adToast(dbError(e), true); } else { adminNote = okMsg || ""; renderAdmin(); }
         });
-        out.push(rb);
-        // tickets : équipes qui ont atteint le nombre de victoires demandé
-        if (tkData) {
-          const goal = tkData.goal || 5, tkb = mk("Tickets · à partir de " + goal + " victoires"), rows = tkData.teams;
-          if (!rows.length) tkb.append(tx("p", "cl-team-note", "Aucune équipe n'a encore de victoire confirmée."));
-          rows.slice(0, 40).forEach((t) => {
-            const line = tx("div", "cl-line"), g = tx("div", "cl-grow"), pl = (n) => (n > 1 ? "s" : "");
-            g.append(tx("b", "", t.name + "  ·  " + (t.category === "Foot à 5" ? "Foot à 5" : "Padel " + t.category)),
-              tx("small", "", t.wins + " victoire" + pl(t.wins) + " contre " + t.opponents + " équipe" + pl(t.opponents) + " différente" + pl(t.opponents)),
-              tx("small", "", (t.members || []).map((m) => nm2(m) + " <" + m.email + ">").join("  ·  ")));
-            line.append(g);
-            if (t.ticket) line.append(tx("span", "cl-badge " + (t.given ? "ok" : "bad"), t.given ? "tickets remis" : "tickets à remettre"), act(t.given ? "Annuler « remis »" : "Marquer « remis »", t.given ? "" : "go", () => SB.rpc("admin_set_ticket", { p_team: t.id, p_given: !t.given })));
-            else line.append(tx("span", "cl-badge", "encore " + (goal - t.wins)));
-            tkb.append(line);
+        return b;
+      };
+      const adInput = (type, ph, label) => { const i = document.createElement("input"); i.type = type; i.placeholder = ph || ""; i.setAttribute("aria-label", label || ph || "Champ"); i.className = "ad-in"; return i; };
+      const adSelect = (opts, label) => { const s = document.createElement("select"); s.className = "ad-in"; s.setAttribute("aria-label", label); opts.forEach(([v, t]) => { const o = document.createElement("option"); o.value = v; o.textContent = t; s.append(o); }); return s; };
+
+      async function adminStats() { const r = await SB.rpc("admin_stats"); return r; }
+      function badgeCount(S) { return (S.results.disputed || 0) + (S.accounts.pending || 0) + (S.tickets.to_give || 0); }
+
+      async function tabDash(S) {
+        const tile = (title, big, lines) => { const t = tx("div", "ad-tile"); t.append(tx("span", "ad-k", title), tx("b", "", String(big))); lines.forEach((l) => t.append(tx("small", "", l))); return t; };
+        const grid = tx("div", "ad-tiles");
+        grid.append(
+          tile("Comptes", S.accounts.total, ["Confirmés : " + S.accounts.confirmed, "7 derniers jours : +" + S.accounts.week, "En attente de validation : " + S.accounts.pending]),
+          tile("Équipes", S.teams.foot + S.teams.padel, ["Foot à 5 : " + S.teams.foot, "Padel 2V2 : " + S.teams.padel, "Joueurs inscrits : " + S.teams.players]),
+          tile("Matchs confirmés", S.results.confirmed, ["Foot à 5 : " + S.results.foot, "Padel : " + S.results.padel]),
+          tile("Propositions", S.requests.pending + S.requests.accepted + S.requests.declined, ["En attente : " + S.requests.pending, "Acceptées : " + S.requests.accepted, "Refusées : " + S.requests.declined]),
+          tile("Scores à trancher", S.results.disputed + S.results.pending, ["Contestés : " + S.results.disputed, "En attente de l'adversaire : " + S.results.pending]),
+          tile("Tickets à remettre", S.tickets.to_give, ["Objectif : " + S.tickets.goal + " victoires", "Déjà remis : " + S.tickets.given]));
+        const ch = adMk("14 derniers jours"), cols = tx("div", "ad-bars"), days = S.daily || [], mx = Math.max(1, ...days.map((d) => Math.max(d.accounts, d.matches)));
+        days.forEach((d) => {
+          const c = tx("div", "ad-col"), bars = tx("div", "ad-pair"), a = tx("i", "ad-b1"), m = tx("i", "ad-b2");
+          a.style.height = Math.round((d.accounts / mx) * 90) + "px"; m.style.height = Math.round((d.matches / mx) * 90) + "px";
+          a.title = d.accounts + " compte(s) créé(s) le " + d.day; m.title = d.matches + " match(s) confirmé(s) le " + d.day;
+          bars.append(a, m); c.append(bars, tx("span", "", d.day.slice(8))); cols.append(c);
+        });
+        const leg = tx("p", "cl-team-note"); leg.append(tx("span", "ad-dot r", ""), " Comptes créés   ", tx("span", "ad-dot c", ""), " Matchs confirmés   (le chiffre sous une colonne est le jour du mois)");
+        ch.append(cols, leg);
+        const todo = adMk("À traiter"), items = [];
+        if (S.results.disputed) items.push([plural(S.results.disputed, "score contesté", "scores contestés"), "matchs"]);
+        if (S.accounts.pending) items.push([plural(S.accounts.pending, "compte en attente de validation", "comptes en attente de validation"), "comptes"]);
+        if (S.tickets.to_give) items.push([plural(S.tickets.to_give, "équipe a droit à ses tickets", "équipes ont droit à leurs tickets"), "tickets"]);
+        if (!items.length) todo.append(tx("p", "cl-team-note", "Rien à traiter pour l'instant."));
+        items.forEach(([t, tab]) => { const l = tx("div", "cl-line"), g = tx("div", "cl-grow"), b = tx("button", "cl-btn go", "Ouvrir"); g.append(tx("b", "", t)); b.type = "button"; b.addEventListener("click", () => { adminTab = tab; renderAdmin(); }); l.append(g, b); todo.append(l); });
+        return [grid, todo, ch];
+      }
+
+      async function tabEquipes() {
+        const { data, error } = await SB.rpc("admin_teams");
+        if (error) return [tx("p", "cl-team-note", dbError(error))];
+        const box = adMk("Équipes · " + data.length), q = adInput("search", "Rechercher une équipe, un nom ou un e-mail", "Rechercher une équipe"), cat = adSelect([["", "Toutes les catégories"], ["Foot à 5", "Foot à 5"], ["2V2", "Padel 2V2"]], "Catégorie"), list = tx("div", "");
+        const bar = tx("div", "ad-filters"); bar.append(q, cat);
+        const block = (t) => {
+          const line = tx("div", "cl-line"), g = tx("div", "cl-grow"), zone = tx("div", ""), full = t.members.length >= t.size;
+          zone.style.cssText = "flex:1 1 100%";
+          g.append(tx("b", "", t.name + "  ·  " + catLabel(t.category)), tx("small", "", plural(t.wins, "victoire", "victoires") + " · " + plural(t.played, "match confirmé", "matchs confirmés") + " · " + t.members.length + "/" + t.size + " joueurs · inscrite le " + fdate(t.created_at).split(" ")[0] + (t.ticket_given ? " · tickets remis" : "")));
+          line.append(g, tx("span", "cl-badge " + (full ? "ok" : "bad"), full ? "complète" : "incomplète"));
+          const panel = (node) => { zone.replaceChildren(node); };
+          const row = (...els) => { const r = tx("div", "cl-mrow"); r.append(...els); return r; };
+          const cancel = () => { const c = tx("button", "cl-btn", "Fermer"); c.type = "button"; c.addEventListener("click", () => zone.replaceChildren()); return c; };
+          const bRen = tx("button", "cl-btn", "Renommer"), bAdd = tx("button", "cl-btn", "Ajouter un joueur"), bDel = tx("button", "cl-btn danger", "Supprimer");
+          [bRen, bAdd, bDel].forEach((b) => { b.type = "button"; });
+          bRen.addEventListener("click", () => { const p = tx("div", "cl-choice"), i = adInput("text", "Nouveau nom", "Nouveau nom de l'équipe"); i.value = t.name; i.maxLength = 40; p.append(tx("p", "cl-team-note", "Nouveau nom de l'équipe (2 à 40 caractères) :"), i, row(adAct("Enregistrer", "go", () => SB.rpc("admin_rename_team", { p_team: t.id, p_name: i.value }), "Équipe renommée."), cancel())); panel(p); i.focus(); });
+          bAdd.addEventListener("click", () => { const p = tx("div", "cl-choice"), i = adInput("email", "adresse e-mail du compte", "E-mail du joueur à ajouter"); p.append(tx("p", "cl-team-note", full ? "L'équipe est complète : retire d'abord un joueur." : "Le joueur doit déjà avoir un compte confirmé sur le site. Saisis l'adresse e-mail de son compte :"), i, row(adAct("Ajouter", "go", () => SB.rpc("admin_add_member", { p_team: t.id, p_email: i.value }), "Joueur ajouté."), cancel())); panel(p); i.focus(); });
+          bDel.addEventListener("click", () => { const p = tx("div", "cl-choice"); p.append(tx("p", "cl-team-note", "« " + t.name + " » sera supprimée pour tous ses joueurs, avec ses propositions de match et ses " + plural(t.played, "résultat confirmé", "résultats confirmés") + " (ils disparaissent aussi du classement des adversaires). Action définitive."), row(adAct("Oui, supprimer l'équipe", "danger solid", () => SB.rpc("admin_delete_team", { p_id: t.id }), "Équipe supprimée."), cancel())); panel(p); });
+          line.append(bRen, bAdd, bDel);
+          const mem = tx("div", "ad-members"); mem.style.cssText = "flex:1 1 100%";
+          t.members.forEach((m) => {
+            const r = tx("div", "ad-mem"), nm = tx("span", "ad-memname", nm2(m) + " <" + m.email + ">");
+            r.append(nm);
+            if (m.captain) r.append(tx("span", "cl-badge ok", "capitaine"));
+            if (m.infirmary) r.append(tx("span", "cl-badge", "infirmerie"));
+            if (!m.captain) r.append(adAct("Nommer capitaine", "", () => SB.rpc("admin_set_captain", { p_team: t.id, p_user: m.id }), "Capitaine changé."), adAct("Retirer", "danger", () => SB.rpc("admin_remove_member", { p_team: t.id, p_user: m.id }), "Joueur retiré."));
+            mem.append(r);
           });
-          out.push(tkb);
-        }
-        // équipes
-        const tb = mk("Inscriptions · " + (data.teams || []).length);
-        if (!(data.teams || []).length) tb.append(tx("p", "cl-team-note", "Aucune inscription pour l'instant."));
-        (data.teams || []).forEach((t) => {
-          const line = tx("div", "cl-line"), g = tx("div", "cl-grow");
-          g.append(tx("b", "", t.name + "  ·  " + (t.category === "Foot à 5" ? "Foot à 5" : "Padel " + t.category)));
-          g.append(tx("small", "", (t.members || []).map((m) => nm2(m) + (m.captain ? " (capitaine)" : "") + (m.infirmary ? " (infirmerie)" : "") + " <" + m.email + ">").join("  ·  ")));
-          line.append(g, act("Supprimer", "danger", () => SB.rpc("admin_delete_team", { p_id: t.id })));
-          tb.append(line);
-        });
-        out.push(tb);
-        // comptes
-        const ub = mk("Comptes · " + (data.users || []).length), q = document.createElement("input"), list = tx("div", "");
-        q.type = "search"; q.placeholder = "Rechercher un nom ou un e-mail"; q.setAttribute("aria-label", "Rechercher un compte");
-        q.style.cssText = "width:100%;max-width:420px;margin:6px 0 12px;padding:11px 14px;border:1px solid rgba(255,255,255,0.3);background:rgba(4,8,36,0.8);color:white;font:inherit;font-size:15px";
+          line.append(mem, zone); return line;
+        };
+        const draw = () => {
+          const f = q.value.trim().toLowerCase(), c = cat.value;
+          const rows = data.filter((t) => (!c || t.category === c) && (!f || (t.name + " " + t.members.map((m) => nm2(m) + " " + m.email).join(" ")).toLowerCase().includes(f)));
+          list.replaceChildren(...(rows.length ? rows.slice(0, 60).map(block) : [tx("p", "cl-team-note", data.length ? "Aucune équipe ne correspond." : "Aucune équipe pour l'instant.")]));
+        };
+        q.value = adF.tq; cat.value = adF.tc; q.addEventListener("input", () => { adF.tq = q.value; draw(); }); cat.addEventListener("change", () => { adF.tc = cat.value; draw(); }); draw(); box.append(bar, list); return [box];
+      }
+
+      async function tabMatchs() {
+        const { data, error } = await SB.rpc("admin_matches");
+        if (error) return [tx("p", "cl-team-note", dbError(error))];
+        const rb = adMk("Résultats · " + data.results.length), fl = adSelect([["todo", "À traiter (contestés et en attente)"], ["all", "Tous"], ["Foot à 5", "Foot à 5"], ["2V2", "Padel 2V2"]], "Filtrer les résultats"), rl = tx("div", "");
+        const drawR = () => {
+          const f = fl.value, rows = data.results.filter((r) => f === "all" || (f === "todo" ? r.status !== "confirmed" : r.category === f));
+          rl.replaceChildren(...(rows.length ? rows.slice(0, 80).map((r) => {
+            const line = tx("div", "cl-line"), g = tx("div", "cl-grow"), a = document.createElement("input"), b2 = document.createElement("input");
+            [a, b2].forEach((i) => { i.type = "number"; i.min = "0"; i.max = "99"; i.setAttribute("aria-label", "Score"); });
+            a.value = r.score_a; b2.value = r.score_b;
+            g.append(tx("b", "", r.home + "  –  " + r.away), tx("small", "", catLabel(r.category) + " · annoncé par " + r.home + " le " + fdate(r.created_at)));
+            const st = r.status === "confirmed" ? ["confirmé", "ok"] : r.status === "disputed" ? ["contesté", "bad"] : ["en attente", ""];
+            line.append(g, tx("span", "cl-badge " + st[1], st[0]), a, tx("span", "", "-"), b2);
+            const vals = () => ({ p_id: r.id, p_a: parseInt(a.value, 10), p_b: parseInt(b2.value, 10) });
+            if (r.status !== "confirmed") line.append(adAct("Valider", "go", () => SB.rpc("admin_decide_result", { ...vals(), p_action: "confirm" }), "Résultat validé."));
+            else line.append(adAct("Corriger", "go", () => SB.rpc("admin_set_result", vals()), "Résultat corrigé."));
+            line.append(adAct("Supprimer", "danger", () => SB.rpc("admin_decide_result", { p_id: r.id, p_action: "delete" }), "Résultat supprimé."));
+            return line;
+          }) : [tx("p", "cl-team-note", "Aucun résultat dans cette liste.")]));
+        };
+        fl.value = adF.mr; fl.addEventListener("change", () => { adF.mr = fl.value; drawR(); }); drawR(); rb.append(fl, rl);
+        const pb = adMk("Propositions de match · " + data.requests.length), fp = adSelect([["", "Toutes"], ["pending", "En attente"], ["accepted", "Acceptées"], ["declined", "Refusées"]], "Filtrer les propositions"), pl = tx("div", "");
+        const drawP = () => {
+          const rows = data.requests.filter((r) => !fp.value || r.status === fp.value), names = { pending: ["en attente", ""], accepted: ["acceptée", "ok"], declined: ["refusée", "bad"] };
+          pl.replaceChildren(...(rows.length ? rows.slice(0, 80).map((r) => {
+            const line = tx("div", "cl-line"), g = tx("div", "cl-grow"), s = names[r.status] || [r.status, ""];
+            g.append(tx("b", "", r.from_name + "  →  " + r.to_name), tx("small", "", catLabel(r.category) + " · proposée le " + fdate(r.created_at) + (r.answered_at ? " · réponse le " + fdate(r.answered_at) : "")));
+            line.append(g, tx("span", "cl-badge " + s[1], s[0]), adAct("Annuler", "danger", () => SB.rpc("admin_cancel_request", { p_id: r.id }), "Proposition annulée."));
+            return line;
+          }) : [tx("p", "cl-team-note", "Aucune proposition dans cette liste.")]));
+        };
+        fp.value = adF.mp; fp.addEventListener("change", () => { adF.mp = fp.value; drawP(); }); drawP(); pb.append(fp, pl);
+        return [rb, pb];
+      }
+
+      async function tabComptes() {
+        const { data, error } = await SB.rpc("admin_overview");
+        if (error) return [tx("p", "cl-team-note", dbError(error))];
+        const ub = adMk("Comptes · " + (data.users || []).length), q = adInput("search", "Rechercher un nom ou un e-mail", "Rechercher un compte"), list = tx("div", "");
         const delPanel = (u, l) => {
           if (l.querySelector(".cl-choice")) return;
           const pan = tx("div", "cl-choice"), name = nm2(u) || u.email;
-          pan.append(tx("p", "cl-team-note", "Le compte de " + name + " sera supprimé, ainsi que les équipes dont il est capitaine. Choisis le motif :"));
+          pan.append(tx("p", "cl-team-note", "Le compte de " + name + " sera supprimé. S'il est capitaine, l'équipe passe à un coéquipier. Choisis le motif :"));
           const mk2 = (v, t, sub) => { const lab = document.createElement("label"), r = document.createElement("input"); r.type = "radio"; r.name = "mode-" + u.id; r.value = v; lab.append(r, t, tx("small", "", sub)); return [lab, r]; };
           const [l1, r1] = mk2("none", "Sans motif", "La personne pourra se réinscrire librement."), [l2, r2] = mk2("admin", "Choix de l'admin", "Si la personne se réinscrit, son compte restera en attente jusqu'à validation par un admin.");
-          const row2 = tx("div", "cl-mrow"), ok = act("Supprimer le compte", "danger solid", () => SB.rpc("admin_delete_user", { p_id: u.id, p_mode: (pan.querySelector("input:checked") || {}).value || "" })), no = tx("button", "cl-btn", "Annuler");
+          const row2 = tx("div", "cl-mrow"), ok = adAct("Supprimer le compte", "danger solid", () => SB.rpc("admin_delete_user", { p_id: u.id, p_mode: (pan.querySelector("input:checked") || {}).value || "" }), "Compte supprimé."), no = tx("button", "cl-btn", "Annuler");
           no.type = "button"; no.addEventListener("click", () => pan.remove());
           ok.disabled = true; [r1, r2].forEach((r) => r.addEventListener("change", () => { ok.disabled = false; }));
           row2.append(ok, no); pan.append(l1, l2, row2); l.append(pan);
         };
         const draw = () => { const f = q.value.trim().toLowerCase(); list.replaceChildren(...(data.users || []).filter((u) => (nm2(u) + " " + u.email).toLowerCase().includes(f)).slice(0, 100).map((u) => {
-          const l = tx("div", "cl-line"), g = tx("div", "cl-grow"); g.append(tx("b", "", nm2(u) || "—"), tx("small", "", u.email)); l.append(g);
+          const l = tx("div", "cl-line"), g = tx("div", "cl-grow"); g.append(tx("b", "", nm2(u) || "—"), tx("small", "", u.email + " · créé le " + fdate(u.created_at).split(" ")[0])); l.append(g);
           if (u.admin) l.append(tx("span", "cl-badge ok", "admin"));
-          if (u.pending) { l.append(tx("span", "cl-badge", "en attente"), act("Valider", "go", () => SB.rpc("admin_approve_user", { p_id: u.id }))); }
+          if (u.pending) l.append(tx("span", "cl-badge", "en attente"), adAct("Valider", "go", () => SB.rpc("admin_approve_user", { p_id: u.id }), "Compte validé."));
           if (!u.admin && !(window.UPJV_USER && window.UPJV_USER.email && u.email === window.UPJV_USER.email)) { const d = tx("button", "cl-btn danger", "Supprimer"); d.type = "button"; d.addEventListener("click", () => delPanel(u, l)); l.append(d); }
           return l; })); };
-        q.addEventListener("input", draw); draw(); ub.append(q, list); out.push(ub);
-        adminBody.replaceChildren(...out);
+        q.addEventListener("input", draw); draw(); ub.append(q, list); return [ub];
       }
-      document.addEventListener("upjv-auth", loadAdmin); loadAdmin(); setInterval(() => { if (!navAdmin.hidden && !document.hidden) loadAdmin(); }, 60000);
+
+      async function tabTickets() {
+        const tk = await SB.rpc("admin_tickets");
+        if (tk.error) return [tx("p", "cl-team-note", dbError(tk.error))];
+        const goal = tk.data.goal || 5, tkb = adMk("Tickets · à partir de " + goal + " victoires"), rows = tk.data.teams || [];
+        if (!rows.length) tkb.append(tx("p", "cl-team-note", "Aucune équipe n'a encore de victoire confirmée."));
+        rows.slice(0, 60).forEach((t) => {
+          const line = tx("div", "cl-line"), g = tx("div", "cl-grow");
+          g.append(tx("b", "", t.name + "  ·  " + catLabel(t.category)),
+            tx("small", "", plural(t.wins, "victoire", "victoires") + " contre " + plural(t.opponents, "équipe différente", "équipes différentes")),
+            tx("small", "", (t.members || []).map((m) => nm2(m) + " <" + m.email + ">").join("  ·  ")));
+          line.append(g);
+          if (t.ticket) line.append(tx("span", "cl-badge " + (t.given ? "ok" : "bad"), t.given ? "tickets remis" : "tickets à remettre"), adAct(t.given ? "Annuler « remis »" : "Marquer « remis »", t.given ? "" : "go", () => SB.rpc("admin_set_ticket", { p_team: t.id, p_given: !t.given }), t.given ? "Marqué comme non remis." : "Tickets marqués comme remis."));
+          else line.append(tx("span", "cl-badge", "encore " + (goal - t.wins)));
+          tkb.append(line);
+        });
+        return [tkb];
+      }
+
+      async function tabReglages() {
+        const [se, ad2] = await Promise.all([SB.rpc("admin_settings"), SB.rpc("admin_list_admins")]);
+        const out = [];
+        if (!se.error) {
+          const sb = adMk("Règles de la compétition", "Ces valeurs s'appliquent tout de suite, à tous les joueurs.");
+          se.data.forEach((s) => {
+            const line = tx("div", "cl-line"), g = tx("div", "cl-grow"), i = document.createElement("input");
+            i.type = "number"; i.min = s.min; i.max = s.max; i.value = s.value; i.setAttribute("aria-label", s.label);
+            g.append(tx("b", "", s.label), tx("small", "", "De " + s.min + " à " + s.max + " · valeur d'origine : " + s.default));
+            line.append(g, i, adAct("Enregistrer", "go", () => SB.rpc("admin_set_setting", { p_key: s.key, p_value: parseInt(i.value, 10) }), "Réglage enregistré."));
+            sb.append(line);
+          });
+          out.push(sb);
+        } else out.push(tx("p", "cl-team-note", dbError(se.error)));
+        if (!ad2.error) {
+          const ab = adMk("Administrateurs · " + ad2.data.length, "Un administrateur voit et modifie tout. Le droit s'applique dès que son compte existe et que son e-mail est confirmé.");
+          ad2.data.forEach((a) => {
+            const line = tx("div", "cl-line"), g = tx("div", "cl-grow");
+            g.append(tx("b", "", (a.name || "").trim() || a.email), tx("small", "", a.email + (a.user_id ? "" : " · compte pas encore créé")));
+            line.append(g);
+            if (a.me) line.append(tx("span", "cl-badge ok", "toi")); else line.append(adAct("Retirer", "danger", () => SB.rpc("admin_remove_admin", { p_email: a.email }), "Administrateur retiré."));
+            ab.append(line);
+          });
+          const row = tx("div", "cl-score"), i = adInput("email", "e-mail du nouvel administrateur", "E-mail du nouvel administrateur");
+          row.append(i, adAct("Ajouter", "go", () => SB.rpc("admin_add_admin", { p_email: i.value }), "Administrateur ajouté.")); ab.append(row); out.push(ab);
+        } else out.push(tx("p", "cl-team-note", dbError(ad2.error)));
+        const eb = adMk("Exports", "Fichiers CSV à ouvrir dans Excel ou Numbers (séparateur « ; »).");
+        const exp = (label, fn) => { const b = tx("button", "cl-btn", label); b.type = "button"; b.addEventListener("click", async () => { b.disabled = true; try { await fn(); adToast("Fichier téléchargé."); } catch (e) { adToast(dbError(e && e.message ? e : { message: String(e) }), true); } b.disabled = false; }); return b; };
+        const need = (r) => { if (r.error) throw r.error; return r.data; };
+        const day = new Date().toISOString().slice(0, 10), row2 = tx("div", "cl-mrow");
+        row2.append(
+          exp("Comptes", async () => { const d = need(await SB.rpc("admin_overview")); downloadCSV("upjv-sport-comptes-" + day + ".csv", [["Prénom", "Nom", "E-mail", "Créé le", "Admin", "En attente de validation"], ...d.users.map((u) => [u.prenom, u.nom, u.email, fdate(u.created_at), u.admin ? "oui" : "non", u.pending ? "oui" : "non"])]); }),
+          exp("Équipes et joueurs", async () => { const d = need(await SB.rpc("admin_teams")); downloadCSV("upjv-sport-equipes-" + day + ".csv", [["Équipe", "Catégorie", "Victoires", "Matchs confirmés", "Tickets remis", "Prénom", "Nom", "E-mail", "Capitaine", "Infirmerie"], ...d.flatMap((t) => t.members.map((m) => [t.name, catLabel(t.category), t.wins, t.played, t.ticket_given ? "oui" : "non", m.prenom, m.nom, m.email, m.captain ? "oui" : "non", m.infirmary ? "oui" : "non"]))]); }),
+          exp("Résultats", async () => { const d = need(await SB.rpc("admin_matches")); downloadCSV("upjv-sport-resultats-" + day + ".csv", [["Catégorie", "Équipe qui annonce", "Équipe adverse", "Score annonceur", "Score adverse", "Statut", "Annoncé le", "Décidé le"], ...d.results.map((r) => [catLabel(r.category), r.home, r.away, r.score_a, r.score_b, r.status, fdate(r.created_at), r.decided_at ? fdate(r.decided_at) : ""])]); }),
+          exp("Propositions", async () => { const d = need(await SB.rpc("admin_matches")); downloadCSV("upjv-sport-propositions-" + day + ".csv", [["Catégorie", "De", "Vers", "Statut", "Proposée le", "Réponse le"], ...d.requests.map((r) => [catLabel(r.category), r.from_name, r.to_name, r.status, fdate(r.created_at), r.answered_at ? fdate(r.answered_at) : ""])]); }),
+          exp("Journal", async () => { const d = need(await SB.rpc("admin_logs", { p_limit: 1000 })); downloadCSV("upjv-sport-journal-" + day + ".csv", [["Date", "Administrateur", "Action", "Détail"], ...d.map((l) => [fdate(l.at), l.admin, l.action, l.detail])]); }));
+        eb.append(row2); out.push(eb);
+        return out;
+      }
+
+      async function tabJournal() {
+        const { data, error } = await SB.rpc("admin_logs", { p_limit: 300 });
+        if (error) return [tx("p", "cl-team-note", dbError(error))];
+        const box = adMk("Journal des actions", "Qui a fait quoi, du plus récent au plus ancien (300 dernières actions).");
+        if (!data.length) box.append(tx("p", "cl-team-note", "Aucune action enregistrée pour l'instant."));
+        data.forEach((l) => { const line = tx("div", "cl-line"), g = tx("div", "cl-grow"); g.append(tx("b", "", l.action), tx("small", "", l.detail || ""), tx("small", "", fdate(l.at) + " · " + (l.admin || "—"))); line.append(g); box.append(line); });
+        return [box];
+      }
+
+      async function renderAdmin() {
+        const gen = ++adminGen;
+        navAdmin.hidden = true;
+        if (!SB || !window.UPJV_USER) { adminBody.replaceChildren(tx("p", "cl-team-note", "Connecte-toi avec un compte organisateur.")); return; }
+        const { data: isAdm } = await SB.rpc("is_admin");
+        navAdmin.hidden = !isAdm;
+        if (!isAdm) { adminBody.replaceChildren(tx("p", "cl-team-note", "Accès réservé aux organisateurs.")); return; }
+        const st = await adminStats();
+        if (st.error) { adminBody.replaceChildren(tx("p", "cl-team-note", "L'administration n'est pas à jour : colle le fichier admin_complet.sql dans Supabase (SQL Editor). " + dbError(st.error))); return; }
+        const S = st.data; setBadge(badgeCount(S));
+        const bar = tx("div", "ad-tabs"), cnt = { matchs: S.results.disputed, comptes: S.accounts.pending, tickets: S.tickets.to_give };
+        bar.setAttribute("role", "tablist");
+        ADMIN_TABS.forEach(([k, l]) => { const b = tx("button", "ad-tab" + (k === adminTab ? " on" : ""), l); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", k === adminTab ? "true" : "false"); if (cnt[k]) b.append(tx("span", "ad-n", String(cnt[k]))); b.addEventListener("click", () => { adminTab = k; adminNote = ""; renderAdmin(); }); bar.append(b); });
+        const toast = tx("div", "ad-toast"); toast.id = "ad-toast"; toast.hidden = true; toast.setAttribute("role", "status");
+        let nodes;
+        try { nodes = await ({ dash: tabDash, equipes: tabEquipes, matchs: tabMatchs, comptes: tabComptes, tickets: tabTickets, reglages: tabReglages, journal: tabJournal }[adminTab] || tabDash)(S); }
+        catch (e) { console.error(e); nodes = [tx("p", "cl-team-note", "Impossible d'afficher cette section pour le moment.")]; }
+        if (gen !== adminGen) return;
+        adminBody.replaceChildren(bar, toast, ...nodes);
+        if (adminNote) { adToast(adminNote); adminNote = ""; }
+      }
+      async function refreshAdminBadge() { if (!SB || !window.UPJV_USER || navAdmin.hidden) return; const st = await adminStats(); if (!st.error) setBadge(badgeCount(st.data)); }
+      document.addEventListener("upjv-auth", renderAdmin); renderAdmin();
+      window.addEventListener("hashchange", () => { if (location.hash === "#admin") renderAdmin(); });
+      setInterval(() => { if (navAdmin.hidden || document.hidden) return; const busy = adminBody.contains(document.activeElement) && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName); if (adminTab === "dash" && !busy) renderAdmin(); else refreshAdminBadge(); }, 60000);
       async function loadPending() {
         let p = false;
         if (SB && window.UPJV_USER) { const { data } = await SB.rpc("account_pending"); p = data === true; }
