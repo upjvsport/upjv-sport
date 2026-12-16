@@ -959,6 +959,18 @@ body.acct-pending #form-foot, body.acct-pending #form-padel { display: none !imp
 .site-footer { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 26px; padding: 22px 16px; background: #05101f; border-top: 3px solid var(--red); color: #aeb9d0; font-size: 13px; text-align: center; }
 .site-footer a { color: white; font-weight: 700; text-decoration: none; border-bottom: 1px solid rgba(255,255,255,0.4); }
 .site-footer a:hover { color: var(--red); border-color: var(--red); }
+/* Bandeau cookies (mesure d'audience Google Analytics, uniquement après accord) */
+.ck-banner { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 1500; max-width: 760px; margin: 0 auto; padding: 18px 20px; background: #05101f; border: 1px solid rgba(255,255,255,0.28); border-top: 3px solid var(--red); color: #fff; box-shadow: 0 10px 40px rgba(0,0,0,0.55); }
+.ck-banner[hidden] { display: none; }
+.ck-banner h2 { margin: 0 0 6px; font-size: 14px; letter-spacing: 2.5px; text-transform: uppercase; color: #ff8a98; }
+.ck-banner p { margin: 0 0 14px; font-size: 14px; line-height: 1.5; color: #dbe4f2; }
+.ck-banner a { color: #fff; font-weight: 700; }
+.ck-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.ck-btn { flex: 1 1 140px; padding: 12px 18px; border: 2px solid #fff; background: transparent; color: #fff; font: inherit; font-size: 12px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; }
+.ck-btn:hover { background: rgba(255,255,255,0.12); }
+.ck-btn.ck-yes { background: var(--red); border-color: var(--red); }
+.ck-btn.ck-yes:hover { background: #b50d22; border-color: #b50d22; }
+.ck-btn:focus-visible { outline: 3px solid #2bd9ff; outline-offset: 2px; }
 .legal-box { max-width: 860px; padding: 40px 36px 32px; }
 .legal-box h2 { margin-bottom: 4px; font-family: Orbitron, "Arial Black", sans-serif; font-size: clamp(22px, 3vw, 30px); text-transform: uppercase; }
 .legal-date { margin-bottom: 20px; font-size: 13px; color: #8fb3e0; }
@@ -1694,7 +1706,17 @@ body:has(.modal:not([hidden])) #installBar{display:none!important}
     <a href="#" data-open="modal-legal" data-legal="cgu">Conditions d'utilisation</a>
     <a href="#" data-open="modal-legal" data-legal="privacy">Confidentialité</a>
     <a href="#" data-open="modal-legal" data-legal="cookies">Cookies</a>
+    <a href="#" class="ck-manage">Gérer les cookies</a>
   </footer>
+
+  <div class="ck-banner" id="ck-banner" role="dialog" aria-labelledby="ck-title" hidden>
+    <h2 id="ck-title">Cookies</h2>
+    <p>UPJV SPORT aimerait mesurer son audience avec Google Analytics (pages vues, provenance, type d'appareil) pour améliorer le site. Rien n'est envoyé à Google tant que tu n'as pas choisi. Tu peux changer d'avis à tout moment avec « Gérer les cookies », en bas de page. <a href="#" data-open="modal-legal" data-legal="cookies">En savoir plus</a></p>
+    <div class="ck-row">
+      <button type="button" class="ck-btn" id="ck-no">Refuser</button>
+      <button type="button" class="ck-btn ck-yes" id="ck-yes">Accepter</button>
+    </div>
+  </div>
 
   <div class="modal" id="modal-legal" hidden>
     <div class="modal-box legal-box" role="dialog" aria-modal="true" aria-labelledby="legal-title" tabindex="-1">
@@ -1764,7 +1786,8 @@ body:has(.modal:not([hidden])) #installBar{display:none!important}
 
       <div class="legal-pane" id="legal-cookies" hidden>
         <h3>1. Cookies et traceurs</h3>
-        <p>Le site n'utilise aucun cookie publicitaire ni outil de mesure d'audience.</p>
+        <p>Le site n'utilise aucun cookie publicitaire. Avec votre accord uniquement, il utilise Google Analytics (Google) pour mesurer son audience : pages consultées, provenance des visiteurs, type d'appareil. Ces statistiques servent à améliorer le site. Tant que vous n'avez pas cliqué sur « Accepter » dans le bandeau, aucun cookie d'audience n'est déposé et aucune donnée n'est envoyée à Google. Si vous acceptez, Google Analytics dépose des cookies (nommés _ga et _ga_…) valables 13 mois au maximum, et Google peut traiter ces données en dehors de l'Union européenne.</p>
+        <p>Vous pouvez refuser, ou changer d'avis à tout moment, avec le lien « Gérer les cookies » en bas de chaque page ou avec ce lien : <a href="#" class="ck-manage">modifier mon choix</a>. Votre choix est conservé 6 mois dans votre navigateur.</p>
         <h3>2. Stockage local</h3>
         <p>Le site conserve dans votre navigateur (stockage local) votre session de connexion et vos inscriptions « en attente », afin de les afficher sur le classement. Ces informations restent sur votre appareil, et vous pouvez les effacer depuis les réglages de votre navigateur.</p>
         <h3>3. Services tiers</h3>
@@ -1773,6 +1796,39 @@ body:has(.modal:not([hidden])) #installBar{display:none!important}
     </div>
   </div>
 
+  <script>
+    // Mesure d'audience Google Analytics : rien n'est chargé ni envoyé avant un clic sur « Accepter ».
+    (function () {
+      var GA_ID = "G-5TRVWTWEL6", KEY = "upjv_cookies", MAX_AGE = 183 * 24 * 3600 * 1000;
+      var banner = document.getElementById("ck-banner");
+      function read() { try { var v = JSON.parse(localStorage.getItem(KEY) || "null"); if (v && (v.c === "yes" || v.c === "no") && Date.now() - v.t < MAX_AGE) return v.c; } catch (e) {} return null; }
+      function save(c) { try { localStorage.setItem(KEY, JSON.stringify({ c: c, t: Date.now() })); } catch (e) {} }
+      function loadGA() {
+        if (window.__gaLoaded) return; window.__gaLoaded = true; window["ga-disable-" + GA_ID] = false;
+        window.dataLayer = window.dataLayer || []; window.gtag = function () { window.dataLayer.push(arguments); };
+        window.gtag("js", new Date());
+        window.gtag("config", GA_ID, { anonymize_ip: true, cookie_expires: 34128000, cookie_flags: "SameSite=Lax;Secure" });
+        var sc = document.createElement("script"); sc.async = true; sc.src = "https://www.googletagmanager.com/gtag/js?id=" + GA_ID; document.head.appendChild(sc);
+      }
+      function stopGA() {
+        window["ga-disable-" + GA_ID] = true;
+        var host = location.hostname, parts = host.split(".");
+        document.cookie.split(";").forEach(function (c) {
+          var n = c.split("=")[0].trim();
+          if (n === "_ga" || n.indexOf("_ga_") === 0 || n === "_gid" || n.indexOf("_gat") === 0) {
+            [host, "." + host, "." + parts.slice(-2).join(".")].forEach(function (d) { document.cookie = n + "=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=" + d; });
+            document.cookie = n + "=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/";
+          }
+        });
+      }
+      function choose(c) { save(c); banner.hidden = true; if (c === "yes") loadGA(); else stopGA(); }
+      document.getElementById("ck-yes").addEventListener("click", function () { choose("yes"); });
+      document.getElementById("ck-no").addEventListener("click", function () { choose("no"); });
+      document.querySelectorAll(".ck-manage").forEach(function (a) { a.addEventListener("click", function (e) { e.preventDefault(); var m = document.getElementById("modal-legal"); if (m) m.hidden = true; banner.hidden = false; document.getElementById("ck-no").focus(); }); });
+      var c = read();
+      if (c === "yes") loadGA(); else if (c === null) banner.hidden = false;
+    })();
+  </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
   <script>
     document.getElementById("footer-year").textContent = new Date().getFullYear();
