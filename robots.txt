@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://upjvsport.github.io/upjv-sport/sitemap.xml
+Sitemap: https://upjvsport.fr/sitemap.xml
