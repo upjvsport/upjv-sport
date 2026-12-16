@@ -1,20 +1,31 @@
 {
-  "updated_at": "2026-12-13T19:55:14.502760+00:00",
+  "updated_at": "2026-12-16T15:57:35.842134+00:00",
   "sources": {
     "Gothiques d'Amiens": {
       "ok": true,
       "trouves": 5
     },
     "Amiens SC": {
-      "ok": true,
-      "trouves": 2,
-      "a_confirmer": 8,
-      "prochain_a_confirmer": "2027-01-23",
-      "horaire_par_defaut": "14:45"
+      "ok": false,
+      "trouves": 0,
+      "conserves": 2
     }
   },
-  "avertissements": [],
+  "avertissements": [
+    "Amiens SC : lecture impossible, données précédentes conservées (2)"
+  ],
   "evenements": [
+    {
+      "id": "gothiques-42",
+      "club": "Gothiques d'Amiens",
+      "match": "Gothiques d'Amiens - Anglet",
+      "adversaire": "Anglet",
+      "date": "2026-12-20T17:10:00+01:00",
+      "lieu": "Coliseum, Amiens",
+      "billetterie": "https://billetterie.lesgothiques.com/fr/evenement/42/details",
+      "source": "https://billetterie.lesgothiques.com/fr/evenement/42/details",
+      "statut": "billetterie détectée"
+    },
     {
       "id": "gothiques-14",
       "club": "Gothiques d'Amiens",
@@ -57,17 +68,6 @@
       "lieu": "Coliseum, Amiens",
       "billetterie": "https://billetterie.lesgothiques.com/fr/evenement/17/details",
       "source": "https://billetterie.lesgothiques.com/fr/evenement/17/details",
-      "statut": "billetterie détectée"
-    },
-    {
-      "id": "gothiques-18",
-      "club": "Gothiques d'Amiens",
-      "match": "Gothiques d'Amiens - Marseille",
-      "adversaire": "Marseille",
-      "date": "2027-01-15T20:15:00+01:00",
-      "lieu": "Coliseum, Amiens",
-      "billetterie": "https://billetterie.lesgothiques.com/fr/evenement/18/details",
-      "source": "https://billetterie.lesgothiques.com/fr/evenement/18/details",
       "statut": "billetterie détectée"
     },
     {
